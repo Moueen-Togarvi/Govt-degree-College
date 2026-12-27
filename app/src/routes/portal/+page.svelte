@@ -22,7 +22,6 @@
 	let { data, form }: { data: PageData; form: ActionData } = $props();
 
 	let loading = $state(false);
-	let setupLoading = $state(false);
 	let showPassword = $state(false);
 
 	let email = $state(form?.email ?? '');
@@ -34,42 +33,6 @@
 		{ icon: ClipboardList, label: 'Academic Records & Results' },
 		{ icon: BookOpen, label: 'Attendance & GPA Tracking' }
 	];
-
-	const demoCredentials = [
-		{
-			role: 'Super Admin',
-			email: 'admin@gpgc.edu.pk',
-			password: 'Admin@1234',
-			icon: ShieldCheck,
-			color: 'teal'
-		},
-		{
-			role: 'Coordinator',
-			email: 'coordinator@gpgc.edu.pk',
-			password: 'Coordinator@1234',
-			icon: Wrench,
-			color: 'blue'
-		},
-		{
-			role: 'Faculty',
-			email: 'faculty@gpgc.edu.pk',
-			password: 'Faculty@1234',
-			icon: Users,
-			color: 'green'
-		},
-		{
-			role: 'Student',
-			email: 'student@gpgc.edu.pk',
-			password: 'Student@1234',
-			icon: GraduationCap,
-			color: 'orange'
-		}
-	];
-
-	function fillDemoCredentials(cred: typeof demoCredentials[0]) {
-		email = cred.email;
-		password = cred.password;
-	}
 </script>
 
 <svelte:head>
@@ -142,25 +105,6 @@
 					<span>{form.error}</span>
 				</div>
 			{/if}
-
-			<!-- Quick Demo Selector -->
-			<div class="demo-selector-container" use:reveal={{ delay: 60, y: 12, duration: 480 }}>
-				<p class="demo-selector-title">Quick Demo Login (Click to fill)</p>
-				<div class="demo-grid">
-					{#each demoCredentials as cred}
-						{@const Icon = cred.icon}
-						<button
-							type="button"
-							class="demo-card demo-card--{cred.color}"
-							onclick={() => fillDemoCredentials(cred)}
-							title="Click to fill credentials"
-						>
-							<span class="demo-card-icon"><Icon size={14} stroke-width={2} /></span>
-							<span class="demo-card-role">{cred.role}</span>
-						</button>
-					{/each}
-				</div>
-			</div>
 
 			<form
 				method="POST"
@@ -237,31 +181,6 @@
 				</button>
 			</form>
 
-			{#if form?.success}
-				<div class="alert alert-success" use:reveal={{ y: 8 }}>
-					<Sparkles size={18} stroke-width={2} />
-					<span>{form.message}</span>
-				</div>
-			{/if}
-
-			<form
-				method="POST"
-				action="?/setupDb"
-				use:enhance={() => {
-					setupLoading = true;
-					return async ({ update }) => {
-						setupLoading = false;
-						await update();
-					};
-				}}
-				class="setup-form"
-			>
-				<button type="submit" class="btn-setup" disabled={setupLoading}>
-					<Wrench size={14} stroke-width={1.75} />
-					{setupLoading ? 'Initializing...' : 'Reset & Initialize Database'}
-				</button>
-			</form>
-
 			<div class="form-footer">
 				<a href="/" class="back-link">
 					<ArrowLeft size={15} stroke-width={1.75} />
@@ -335,8 +254,7 @@
 		width: 84px;
 		height: 84px;
 		object-fit: contain;
-		filter: brightness(0) invert(1);
-		opacity: 0.96;
+		border-radius: 18px;
 	}
 
 	.brand-title {
