@@ -25,6 +25,25 @@ export interface Mark {
 
 type Row = Record<string, unknown>;
 
+const NUMERIC_COLUMNS = [
+	'midterm',
+	'finals',
+	'quizzes',
+	'assignments',
+	'practical',
+	'total',
+	'gpa_points'
+];
+
+/** Postgres returns NUMERIC columns as strings; the pages need numbers. */
+function withNumbers(row: Row): Row {
+	const converted = { ...row };
+	for (const column of NUMERIC_COLUMNS) {
+		if (converted[column] != null) converted[column] = Number(converted[column]);
+	}
+	return converted;
+}
+
 /** Get all marks for an offering (for faculty/coordinator view) */
 export async function getMarksByOffering(courseOfferingId: number): Promise<Mark[]> {
 	const sql = getSql();
@@ -36,7 +55,7 @@ export async function getMarksByOffering(courseOfferingId: number): Promise<Mark
 		WHERE m.course_offering_id = ${courseOfferingId}
 		ORDER BY sp.roll_number ASC
 	`;
-	return rows as unknown as Mark[];
+	return (rows as Row[]).map(withNumbers) as unknown as Mark[];
 }
 
 /** Upsert marks for a student in a course offering */
@@ -72,7 +91,7 @@ export async function upsertMark(data: {
 			updated_at = CURRENT_TIMESTAMP
 		RETURNING *
 	`) as Row[];
-	return rows[0] as unknown as Mark;
+	return withNumbers(rows[0]) as unknown as Mark;
 }
 
 /** Publish/unpublish results for a course offering */
@@ -110,7 +129,7 @@ export async function getStudentResults(studentId: number): Promise<
 		WHERE m.student_id = ${studentId}
 		ORDER BY c.title ASC
 	`;
-	return rows as unknown as {
+	return (rows as Row[]).map(withNumbers) as unknown as {
 		course_title: string;
 		course_code: string;
 		credit_hours: number;

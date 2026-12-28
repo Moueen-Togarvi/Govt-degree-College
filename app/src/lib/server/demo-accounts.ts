@@ -17,9 +17,13 @@ export function getDemoLogin() {
 	return password ? { password, accounts: DEMO_ACCOUNTS } : null;
 }
 
+export function isDemoAccount(email?: string) {
+	return DEMO_ACCOUNTS.some((account) => account.email === email);
+}
+
 export function isDemoLogin(email: string, password: string) {
 	const demo = getDemoLogin();
-	if (!demo || !demo.accounts.some((account) => account.email === email)) return false;
+	if (!demo || !isDemoAccount(email)) return false;
 
 	const given = Buffer.from(password);
 	const expected = Buffer.from(demo.password);

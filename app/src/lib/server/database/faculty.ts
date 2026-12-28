@@ -2,6 +2,7 @@
  * database/faculty.ts — Faculty profile CRUD operations
  */
 import { getSql } from '../db';
+import { isDemoAccount } from '../demo-accounts';
 import type { FacultyDirectoryDepartment, FacultyDirectoryMember } from '../../types/faculty';
 import { getAllDepartments } from './departments';
 import { defaultFacultyImage } from '../../content/faculty-fallback';
@@ -136,7 +137,7 @@ export async function listFacultyDirectory(): Promise<FacultyDirectoryDepartment
 
 	return departments.map((department) => {
 		const members = facultyMembers
-			.filter((member) => member.department_id === department.id)
+			.filter((member) => member.department_id === department.id && !isDemoAccount(member.email))
 			.map(
 				(member): FacultyDirectoryMember => ({
 					id: member.id,

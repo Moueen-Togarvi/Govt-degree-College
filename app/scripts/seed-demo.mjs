@@ -7,6 +7,7 @@
 import { readFileSync } from 'node:fs';
 import { createHash, randomBytes } from 'node:crypto';
 import { neon } from '@neondatabase/serverless';
+import { createServer } from 'vite';
 
 const { DATABASE_URL, DEMO_PASSWORD, JWT_SECRET = 'fallback-secret' } = process.env;
 
@@ -54,6 +55,19 @@ async function applySchema(sql) {
 		...statements.filter(isIndex)
 	]) {
 		await sql.query(statement);
+	}
+}
+
+// Fills the public pages (news, events, departments, faculty) of an empty database by
+// running the site's own content setup, which skips every table that already has rows.
+async function seedPublicContent(sql) {
+	const vite = await createServer({ server: { middlewareMode: true }, appType: 'custom' });
+	try {
+		const { initializeDatabase } = await vite.ssrLoadModule('/src/lib/server/database/setup.ts');
+		const { seeded } = await initializeDatabase({ db: sql });
+		console.log('[demo] public content added:', JSON.stringify(seeded));
+	} finally {
+		await vite.close();
 	}
 }
 
@@ -162,6 +176,7 @@ async function main() {
 
 	const sql = neon(DATABASE_URL);
 	await applySchema(sql);
+	await seedPublicContent(sql);
 
 	const ids = {};
 	for (const [name, email, role] of accounts) {
