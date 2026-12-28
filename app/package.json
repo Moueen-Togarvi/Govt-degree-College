@@ -6,6 +6,7 @@
 	"scripts": {
 		"dev": "vite dev",
 		"build": "vite build",
+		"vercel-build": "node scripts/seed-demo.mjs && vite build",
 		"preview": "vite preview",
 		"prepare": "svelte-kit sync || echo ''",
 		"db:setup": "node --env-file=.env scripts/setup-db.mjs",

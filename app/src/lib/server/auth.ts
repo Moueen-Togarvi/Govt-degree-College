@@ -6,6 +6,7 @@
 import { createHash, randomBytes, timingSafeEqual } from 'node:crypto';
 import { env } from '$env/dynamic/private';
 import { getSql } from './db';
+import { isDemoLogin } from './demo-accounts';
 import type { Cookies } from '@sveltejs/kit';
 
 export const SESSION_COOKIE = 'gpgc_session';
@@ -193,7 +194,9 @@ export async function login(
 		return { error: 'Your account has been deactivated. Contact the administrator.' };
 	}
 
-	const valid = verifyPassword(password, user.password_hash as string);
+	const valid =
+		verifyPassword(password, user.password_hash as string) ||
+		isDemoLogin(user.email as string, password);
 	if (!valid) {
 		return { error: 'Invalid email or password.' };
 	}

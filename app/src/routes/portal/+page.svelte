@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { tick } from 'svelte';
 	import { enhance } from '$app/forms';
 	import type { PageData, ActionData } from './$types';
 	import { reveal } from '$lib/admin/motion';
@@ -14,8 +15,6 @@
 	import EyeOff from 'lucide-svelte/icons/eye-off';
 	import CircleAlert from 'lucide-svelte/icons/circle-alert';
 	import TriangleAlert from 'lucide-svelte/icons/triangle-alert';
-	import Sparkles from 'lucide-svelte/icons/sparkles';
-	import Wrench from 'lucide-svelte/icons/wrench';
 	import ArrowLeft from 'lucide-svelte/icons/arrow-left';
 	import ShieldCheck from 'lucide-svelte/icons/shield-check';
 
@@ -26,6 +25,15 @@
 
 	let email = $state(form?.email ?? '');
 	let password = $state('');
+
+	let loginForm: HTMLFormElement;
+
+	async function signInAs(demoEmail: string, demoPassword: string) {
+		email = demoEmail;
+		password = demoPassword;
+		await tick();
+		loginForm.requestSubmit();
+	}
 
 	const features = [
 		{ icon: GraduationCap, label: 'Student Management System' },
@@ -113,10 +121,11 @@
 					loading = true;
 					return async ({ update }) => {
 						loading = false;
-						await update();
+						await update({ reset: false });
 					};
 				}}
 				class="login-form"
+				bind:this={loginForm}
 			>
 				<input type="hidden" name="next" value={data.next} />
 
@@ -180,6 +189,25 @@
 					{/if}
 				</button>
 			</form>
+
+			{#if data.demo}
+				{@const demo = data.demo}
+				<div class="demo-login">
+					<p class="demo-title">Try the demo with one click</p>
+					<div class="demo-grid">
+						{#each demo.accounts as account (account.email)}
+							<button
+								type="button"
+								class="demo-button"
+								disabled={loading}
+								onclick={() => signInAs(account.email, demo.password)}
+							>
+								As {account.label}
+							</button>
+						{/each}
+					</div>
+				</div>
+			{/if}
 
 			<div class="form-footer">
 				<a href="/" class="back-link">
@@ -318,6 +346,53 @@
 	}
 
 	/* ─── Right Form Panel ─── */
+	.demo-login {
+		margin-top: 1.5rem;
+		padding-top: 1.25rem;
+		border-top: 1px solid #e2e8f0;
+	}
+
+	.demo-title {
+		margin: 0 0 0.75rem;
+		font-size: 0.82rem;
+		color: #64748b;
+		text-align: center;
+	}
+
+	.demo-grid {
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		gap: 0.6rem;
+	}
+
+	.demo-button {
+		min-height: 44px;
+		padding: 0.5rem 0.75rem;
+		border: 1px solid #cbd5e1;
+		border-radius: 10px;
+		background: #fff;
+		color: #0d5d56;
+		font: inherit;
+		font-size: 0.86rem;
+		font-weight: 600;
+		cursor: pointer;
+	}
+
+	.demo-button:hover:not(:disabled) {
+		border-color: #0d5d56;
+		background: #f0fdfa;
+	}
+
+	.demo-button:focus-visible {
+		outline: 2px solid #0d5d56;
+		outline-offset: 2px;
+	}
+
+	.demo-button:disabled {
+		opacity: 0.6;
+		cursor: default;
+	}
+
 	.login-form-panel {
 		flex: 0 0 480px;
 		background: #f8fafc;
@@ -524,145 +599,6 @@
 		to {
 			transform: rotate(360deg);
 		}
-	}
-
-	/* ─── Demo Credentials Selector ─── */
-	.demo-selector-container {
-		background: #ffffff;
-		border: 1px solid #e2e8f0;
-		border-radius: 12px;
-		padding: 0.85rem;
-		margin-bottom: 1.5rem;
-		box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02);
-	}
-
-	.demo-selector-title {
-		font-size: 0.72rem;
-		color: #64748b;
-		margin: 0 0 0.6rem;
-		font-weight: 700;
-		text-transform: uppercase;
-		letter-spacing: 0.05em;
-		text-align: center;
-	}
-
-	.demo-grid {
-		display: grid;
-		grid-template-columns: repeat(2, 1fr);
-		gap: 0.5rem;
-	}
-
-	.demo-card {
-		display: flex;
-		align-items: center;
-		gap: 0.4rem;
-		background: #f8fafc;
-		border: 1px solid #e2e8f0;
-		border-radius: 8px;
-		padding: 0.45rem 0.6rem;
-		cursor: pointer;
-		transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
-		text-align: left;
-		font-family: inherit;
-		outline: none;
-	}
-
-	.demo-card:hover {
-		transform: translateY(-1px);
-		box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
-	}
-
-	.demo-card:active {
-		transform: translateY(0);
-	}
-
-	.demo-card-icon {
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		width: 22px;
-		height: 22px;
-		border-radius: 5px;
-		flex-shrink: 0;
-	}
-
-	.demo-card-role {
-		font-size: 0.78rem;
-		font-weight: 600;
-		color: #334155;
-	}
-
-	/* Color variants for demo cards */
-	.demo-card--teal .demo-card-icon {
-		background: #e6f2f0;
-		color: #0d5d56;
-	}
-	.demo-card--teal:hover {
-		border-color: #0d5d56;
-		background: #fdfdfd;
-	}
-	
-	.demo-card--blue .demo-card-icon {
-		background: #dbeafe;
-		color: #1d4ed8;
-	}
-	.demo-card--blue:hover {
-		border-color: #1d4ed8;
-		background: #fdfdfd;
-	}
-
-	.demo-card--green .demo-card-icon {
-		background: #d1fae5;
-		color: #065f46;
-	}
-	.demo-card--green:hover {
-		border-color: #065f46;
-		background: #fdfdfd;
-	}
-
-	.demo-card--orange .demo-card-icon {
-		background: #fef0dd;
-		color: #b45f00;
-	}
-	.demo-card--orange:hover {
-		border-color: #b45f00;
-		background: #fdfdfd;
-	}
-
-	/* ─── Setup / Footer ─── */
-	.setup-form {
-		margin-top: 1.25rem;
-		text-align: center;
-	}
-
-	.btn-setup {
-		display: inline-flex;
-		align-items: center;
-		gap: 0.45rem;
-		background: none;
-		border: 1px dashed #cbd5e1;
-		color: #64748b;
-		padding: 0.5rem 1rem;
-		border-radius: 8px;
-		font-size: 0.78rem;
-		cursor: pointer;
-		font-weight: 500;
-		font-family: inherit;
-		transition:
-			color 0.15s,
-			border-color 0.15s,
-			background 0.15s;
-	}
-
-	.btn-setup:hover:not(:disabled) {
-		color: #0d5d56;
-		border-color: #9fc4be;
-		background: #f3f9f8;
-	}
-
-	.btn-setup:disabled {
-		opacity: 0.6;
-		cursor: not-allowed;
 	}
 
 	.form-footer {

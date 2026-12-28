@@ -1,5 +1,6 @@
 import { fail, redirect } from '@sveltejs/kit';
 import { login, createSession, getDefaultRedirect } from '$lib/server/auth';
+import { getDemoLogin } from '$lib/server/demo-accounts';
 import type { Actions, PageServerLoad } from './$types';
 
 export const load: PageServerLoad = async ({ locals, url }) => {
@@ -9,7 +10,8 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 	}
 	return {
 		reason: url.searchParams.get('reason'),
-		next: url.searchParams.get('next') ?? ''
+		next: url.searchParams.get('next') ?? '',
+		demo: getDemoLogin()
 	};
 };
 
